@@ -1,26 +1,24 @@
 #!name=Soul 开屏广告与内容精简
-#!desc=过滤 Soul 开屏广告、SSP 竞价、广告 CDN；精简热榜/直播推荐/首页引导等冗余内容
-#!author=custom
-#!homepage=https://github.com
+#!desc=过滤 Soul 一些广告
+
 
 [Rule]
-# ---- 业务 IP 白名单：防止被下方 IP 广告规则或 IP 广告库误杀 ----
-PROTOCOL,QUIC,REJECT-DROP
+# ---- 业务 IP 白名单
 IP-CIDR,8.210.3.170/32,DIRECT,no-resolve
 IP-CIDR,47.75.72.47/32,DIRECT,no-resolve
 
-# ---- 广告域名：直接拒绝 ----
+# ---- 广告域名：直接拒绝（REJECT-DICT = 返回 200 + 空 JSON 对象）----
 DOMAIN,ssp.soulapp.cn,REJECT-DICT
 DOMAIN,ad-h5-cdn.soulapp.cn,REJECT-DICT
 DOMAIN,ad-h5-station-cdn.soulapp.cn,REJECT-DICT
 DOMAIN,ad-r.soulapp.cn,REJECT-DICT
-DOMAIN,soul-ad.soulapp.cn,REJECT-DICTT
+DOMAIN,soul-ad.soulapp.cn,REJECT-DICT
 DOMAIN-SUFFIX,ad.soulapp.cn,REJECT-DICT
 DOMAIN-SUFFIX,soul-commercial.soulapp.cn,REJECT-DICT
 DOMAIN-SUFFIX,soul-report.soulapp.cn,REJECT-DICT
 DOMAIN-SUFFIX,marketing-openapi.soulapp.cn,REJECT-DICT
 
-# ---- 广告落地 IP（时效性差，域名规则足够后可删除本段）----
+# ---- 广告落地 IP
 IP-CIDR,47.56.131.76/32,REJECT-DICT,no-resolve
 IP-CIDR,47.97.215.55/32,REJECT-DICT,no-resolve
 IP-CIDR,47.99.42.29/32,REJECT-DICT,no-resolve
@@ -28,15 +26,20 @@ IP-CIDR,47.110.187.87/32,REJECT-DICT,no-resolve
 IP-CIDR,47.243.147.125/32,REJECT-DICT,no-resolve
 IP-CIDR,120.27.235.201/32,REJECT-DICT,no-resolve
 
-[URL Rewrite]
-# 开屏广告配置接口：返回空字典
+# ---- 可选：全局禁用 QUIC ----
+# 注意：插件 Rule 会作用于所有 App，不只 Soul。
+# 若发现 Soul 广告因走 QUIC/HTTP3 绕过 MitM 而复现，再取消下面这行的注释。
+# PROTOCOL,QUIC,REJECT-DROP
+
+[Rewrite]
+# 开屏广告配置接口：返回空字典（Rewrite 在规则匹配前执行，优先命中）
 ^https:\/\/ssp\.soulapp\.cn\/api\/q reject-dict
 ^https?:\/\/ssp\.soulapp\.cn\/api\/ad\/config reject-dict
 
 # 全局弹窗配置：返回空字典，屏蔽 AD_* 开屏弹窗
 ^https?:\/\/api-a\.soulapp\.cn\/soul\/global\/popup\/(allConfig|config) reject-dict
 
-# 直播「星球」推荐列表：返回 200 空响应
+# 直播「星球」推荐列表：返回 200 空响应（需 MitM 解密 chat-live.soulapp.cn）
 ^https:\/\/chat-live\.soulapp\.cn\/live\/planet\/recListV2 reject-200
 
 # 内容型接口：删除响应 JSON 顶层 data 字段
@@ -44,5 +47,5 @@ IP-CIDR,120.27.235.201/32,REJECT-DICT,no-resolve
 ^https:\/\/(?:api-\w+|gateway-mobile-gray|post)\.soulapp\.cn\/(?:furion\/position\/content|hot\/soul\/rank|official\/scene\/module|v2\/post\/gift\/list|v\d\/post\/homepage\/guide\/card) response-body-json-del data
 ^https:\/\/(?:api-\w+|gateway-mobile-gray|post)\.soulapp\.cn\/(?:mobile\/app\/version\/queryIos|teenager\/config) response-body-json-del data
 
-[MITM]
-hostname = %APPEND%  api*.soulapp.cn, gateway-mobile-gray.soulapp.cn, post.soulapp.cn, ssp.soulapp.cn
+[MitM]
+hostname = api*.soulapp.cn, gateway-mobile-gray.soulapp.cn, post.soulapp.cn, ssp.soulapp.cn, chat-live.soulapp.cn
