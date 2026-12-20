@@ -1,0 +1,30 @@
+# 核心主站与短链接
+DOMAIN-SUFFIX,youtube.com,YouTube
+DOMAIN-SUFFIX,youtu.be,YouTube
+DOMAIN-SUFFIX,youtube-nocookie.com,YouTube
+DOMAIN-SUFFIX,youtube-3rd-party.com,YouTube
+DOMAIN-SUFFIX,withyoutube.com,YouTube
+
+# 视频流与静态资源（关键，决定加载速度与画质）
+DOMAIN-SUFFIX,googlevideo.com,YouTube
+DOMAIN-SUFFIX,ytimg.com,YouTube
+DOMAIN-SUFFIX,ggpht.com,YouTube
+DOMAIN-SUFFIX,yt3.ggpht.com,YouTube
+
+# Google API 与客户端接口
+DOMAIN,youtubei.googleapis.com,YouTube
+DOMAIN,youtubeembeddedplayer.googleapis.com,YouTube
+DOMAIN,youtube-ui.l.google.com,YouTube
+DOMAIN,yt3.googleusercontent.com,YouTube
+DOMAIN,yt4.googleusercontent.com,YouTube
+
+# 衍生服务（Music / Kids / Gaming / Education 等）
+DOMAIN-SUFFIX,youtubekids.com,YouTube
+DOMAIN-SUFFIX,youtubegaming.com,YouTube
+DOMAIN-SUFFIX,youtubeeducation.com,YouTube
+DOMAIN-SUFFIX,youtubego.com,YouTube
+DOMAIN-SUFFIX,youtubefanfest.com,YouTube
+DOMAIN-SUFFIX,youtubemobilesupport.com,YouTube
+
+# 关键字兜底（覆盖各国后缀，如 .co.jp / .com.hk / .co.uk 等）
+DOMAIN-KEYWORD,youtube,YouTube
